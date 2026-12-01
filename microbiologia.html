@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Casos Clínicos — Microbiología</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hero {
+    background: linear-gradient(135deg, #115e59 0%, #0f766e 45%, #14b8a6 100%);
+    color: #fff;
+    padding: 3rem 1.25rem 2.75rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 15% 85%, rgba(255,255,255,.14) 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(255,255,255,.12) 0%, transparent 45%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 940px; margin: 0 auto; position: relative; z-index: 1; }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,.18);
+    padding: .38rem 1rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .4px;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  .hero h1 {
+    font-size: clamp(1.65rem, 4vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-bottom: .6rem;
+  }
+  .hero p { font-size: 1.02rem; opacity: .95; }
+  main { max-width: 940px; margin: 0 auto; padding: 0 1rem 4rem; }
+  .stats-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e2e8f0;
+    padding: .85rem 1.25rem;
+    margin: 0 -1rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    font-size: .88rem; font-weight: 500; color: #334155;
+    box-shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .stats-bar .stat { white-space: nowrap; }
+  .stats-bar .score { margin-left: auto; font-weight: 700; color: #0f766e; }
+  .progress-track {
+    flex: 1; height: 8px; background: #e2e8f0;
+    border-radius: 999px; overflow: hidden; min-width: 90px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #14b8a6, #0f766e);
+    width: 0%; transition: width .4s ease; border-radius: 999px;
+  }
+  .section-header {
+    margin: 2.5rem 0 1rem;
+    display: flex; align-items: center; gap: .8rem;
+  }
+  .section-header:first-child { margin-top: .5rem; }
+  .section-letter {
+    width: 38px; height: 38px; background: #0f766e; color: #fff;
+    border-radius: 10px; display: grid; place-items: center;
+    font-weight: 800; font-size: 1rem; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(15,118,110,.28);
+  }
+  .section-header h2 {
+    font-size: 1.12rem; font-weight: 700; color: #0f172a;
+    letter-spacing: -.01em;
+  }
+  .question-card {
+    background: #fff; border-radius: 14px;
+    padding: 1.4rem 1.5rem; margin-bottom: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    transition: box-shadow .2s ease, transform .2s ease;
+  }
+  .question-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .question-header {
+    display: flex; gap: .85rem; margin-bottom: 1rem; align-items: flex-start;
+  }
+  .q-num {
+    font-size: .78rem; font-weight: 800; color: #0f766e;
+    background: #ccfbf1; padding: .22rem .65rem;
+    border-radius: 6px; white-space: nowrap; flex-shrink: 0; margin-top: .12rem;
+    letter-spacing: .3px;
+  }
+  .question-text {
+    font-size: .98rem; font-weight: 500; color: #1e293b; line-height: 1.55;
+    flex: 1;
+  }
+  .case-box {
+    background: #f8fafc; border-left: 3px solid #0f766e;
+    padding: .85rem 1rem; border-radius: 0 8px 8px 0;
+    margin-bottom: 1rem; font-size: .92rem; color: #334155; line-height: 1.6;
+  }
+  .case-box strong { color: #0f766e; }
+  .subquestion-tag {
+    display: inline-block; font-size: .72rem; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase;
+    color: #0f766e; background: #ccfbf1;
+    padding: .18rem .55rem; border-radius: 5px; margin-bottom: .45rem;
+  }
+  .options { display: flex; flex-direction: column; gap: .5rem; }
+  .option {
+    display: flex; align-items: flex-start; gap: .85rem;
+    padding: .72rem 1rem; background: #f8fafc;
+    border: 1.5px solid #e2e8f0; border-radius: 10px;
+    cursor: pointer; transition: all .15s ease;
+    font-size: .93rem; color: #334155;
+    text-align: left; line-height: 1.5;
+    font-family: inherit;
+  }
+  .option:hover:not(.disabled) {
+    background: #f0fdfa; border-color: #5eead4;
+    transform: translateX(2px);
+  }
+  .opt-letter {
+    width: 24px; height: 24px; background: #fff;
+    border: 1.5px solid #cbd5e1; border-radius: 6px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: .78rem; color: #64748b;
+    flex-shrink: 0; margin-top: .05rem; transition: all .15s ease;
+  }
+  .option:hover:not(.disabled) .opt-letter {
+    background: #0f766e; border-color: #0f766e; color: #fff;
+  }
+  .option.disabled { cursor: default; }
+  .option.correct {
+    background: #dcfce7; border-color: #16a34a; color: #14532d;
+  }
+  .option.correct .opt-letter {
+    background: #16a34a; border-color: #16a34a; color: #fff;
+  }
+  .option.incorrect {
+    background: #fee2e2; border-color: #dc2626; color: #7f1d1d;
+  }
+  .option.incorrect .opt-letter {
+    background: #dc2626; border-color: #dc2626; color: #fff;
+  }
+  .explanation {
+    margin-top: .85rem; padding: .8rem 1rem;
+    background: #eff6ff; border-left: 3px solid #3b82f6;
+    border-radius: 0 8px 8px 0;
+    font-size: .87rem; color: #1e3a8a; line-height: 1.55;
+    animation: slideIn .3s ease;
+  }
+  .explanation strong { color: #1e40af; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .results {
+    margin-top: 2rem; background: #fff; border-radius: 16px;
+    padding: 2.5rem 2rem; text-align: center;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    animation: slideIn .45s ease;
+  }
+  .results h2 {
+    font-size: 1.7rem; font-weight: 800; color: #0f172a; margin-bottom: .35rem;
+    letter-spacing: -.02em;
+  }
+  .score-circle {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: conic-gradient(#0f766e calc(var(--pct, 0) * 1%), #e2e8f0 0);
+    display: grid; place-items: center;
+    margin: 1.5rem auto .75rem;
+    transition: background .4s ease;
+  }
+  .score-inner {
+    width: 118px; height: 118px; background: #fff; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .score-big { font-size: 1.9rem; font-weight: 800; color: #0f766e; line-height: 1; }
+  .score-label { font-size: .8rem; color: #64748b; margin-top: .3rem; font-weight: 600; }
+  .results-message {
+    font-size: 1.02rem; color: #475569; margin: 0 auto 1.5rem; max-width: 560px;
+  }
+  .btn-primary, .btn-secondary {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .78rem 1.55rem; border-radius: 10px;
+    font-weight: 600; font-size: .94rem; cursor: pointer;
+    transition: all .15s ease; border: none; font-family: inherit;
+  }
+  .btn-primary {
+    background: #0f766e; color: #fff;
+    box-shadow: 0 4px 14px rgba(15,118,110,.28);
+  }
+  .btn-primary:hover {
+    background: #115e59; transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(15,118,110,.34);
+  }
+  .btn-secondary {
+    background: #fff; color: #0f766e; border: 1.5px solid #0f766e;
+  }
+  .btn-secondary:hover { background: #f0fdfa; }
+  .actions { display: flex; justify-content: center; margin-top: 1.75rem; }
+
+  /* ===== TABLA RESUMEN (compacta) ===== */
+  .summary-section {
+    margin-top: 3rem;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 6px 24px rgba(0,0,0,.06);
+    overflow: hidden;
+  }
+  .summary-header {
+    background: linear-gradient(135deg, #115e59, #0f766e);
+    color: #fff;
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+  }
+  .summary-header .icon {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,.2);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .summary-header h2 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+  .summary-header p {
+    font-size: .82rem;
+    opacity: .9;
+    margin-top: .1rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .78rem;
+    min-width: 680px;
+    table-layout: fixed;
+  }
+  table.summary-table thead {
+    background: #f0fdfa;
+  }
+  table.summary-table th {
+    text-align: left;
+    padding: .7rem .55rem;
+    font-weight: 700;
+    color: #0f766e;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    border-bottom: 2px solid #ccfbf1;
+    line-height: 1.3;
+  }
+  table.summary-table td {
+    padding: .65rem .55rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: top;
+    line-height: 1.45;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  table.summary-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  table.summary-table tbody tr:hover {
+    background: #f0fdfa;
+  }
+  table.summary-table td.enfermedad {
+    font-weight: 600;
+    color: #0f172a;
+    width: 16%;
+  }
+  table.summary-table td.colonias {
+    width: 22%;
+  }
+  table.summary-table td.hallazgos {
+    width: 22%;
+  }
+  table.summary-table td.agente {
+    font-style: italic;
+    color: #0f766e;
+    font-weight: 600;
+    width: 18%;
+  }
+  table.summary-table td.tratamiento {
+    width: 22%;
+  }
+  .summary-notes {
+    padding: 1.1rem 1.4rem 1.3rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: .82rem;
+    color: #475569;
+    line-height: 1.55;
+  }
+  .summary-notes h3 {
+    font-size: .86rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: .45rem;
+  }
+  .summary-notes ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+  }
+  .summary-notes li {
+    padding-left: 1rem;
+    position: relative;
+  }
+  .summary-notes li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #14b8a6;
+    font-weight: 700;
+  }
+  .summary-notes strong { color: #0f172a; }
+
+  @media (max-width: 640px) {
+    .stats-bar { flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem; }
+    .progress-track { order: 3; flex-basis: 100%; min-width: 0; }
+    .stats-bar .score { margin-left: 0; }
+    .question-card { padding: 1.15rem; }
+    .hero { padding: 2.25rem 1rem; }
+    .section-header h2 { font-size: 1rem; }
+    .results { padding: 1.75rem 1.25rem; }
+    .summary-header { padding: 1rem 1.15rem; }
+    .summary-header h2 { font-size: 1rem; }
+    table.summary-table { font-size: .74rem; }
+    table.summary-table th, table.summary-table td { padding: .55rem .45rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">🔬 Microbiología Clínica</span>
+    <h1>Banco de Casos Clínicos</h1>
+    <p>24 casos · Diagnóstico, agente etiológico y tratamiento</p>
+  </div>
+</header>
+
+<main>
+  <div class="stats-bar">
+    <div class="stat">Respondidas: <strong id="answeredCount">0</strong> / 72</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="stat score">Aciertos: <span id="scoreCount">0</span></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="results" id="results" hidden>
+    <h2>Resultados del Examen</h2>
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <div class="score-big" id="finalScore">0</div>
+        <div class="score-label" id="finalPct">0%</div>
+      </div>
+    </div>
+    <p class="results-message" id="resultsMessage"></p>
+    <button class="btn-primary" onclick="resetExam()">🔄 Reiniciar examen</button>
+  </div>
+
+  <div class="actions" id="actionsBar">
+    <button class="btn-secondary" onclick="resetExam()">Reiniciar examen</button>
+  </div>
+
+  <!-- ========== TABLA RESUMEN ========== -->
+  <section class="summary-section" id="summarySection">
+    <div class="summary-header">
+      <div class="icon">📊</div>
+      <div>
+        <h2>Tabla resumen de los 24 casos</h2>
+        <p>Enfermedad, colonias, hallazgos microscópicos, agente etiológico y tratamiento</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>Enfermedad / Proceso</th>
+            <th>Colonias / cultivo</th>
+            <th>Hallazgos microscópicos</th>
+            <th>Agente etiológico</th>
+            <th>Tratamiento de elección</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="enfermedad">Absceso cutáneo</td>
+            <td class="colonias">Agar sangre: colonias grandes, doradas, beta-hemolíticas; catalasa +, coagulasa +</td>
+            <td class="hallazgos">Cocos Gram positivos en racimos irregulares</td>
+            <td class="agente">Staphylococcus aureus</td>
+            <td class="tratamiento">Dicloxacilina o cefalexina + drenaje quirúrgico</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Endocarditis protésica</td>
+            <td class="colonias">Catalasa +, coagulasa −, sensible a novobiocina</td>
+            <td class="hallazgos">Cocos Gram positivos en racimos y pares</td>
+            <td class="agente">Staphylococcus epidermidis</td>
+            <td class="tratamiento">Vancomicina + rifampicina + gentamicina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Cistitis aguda no complicada</td>
+            <td class="colonias">Urocultivo: colonias coagulasa −, resistentes a novobiocina</td>
+            <td class="hallazgos">Cocos Gram positivos en racimos pequeños + leucocitos</td>
+            <td class="agente">Staphylococcus saprophyticus</td>
+            <td class="tratamiento">Trimetoprima-sulfametoxazol o nitrofurantoína</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Faringoamigdalitis estreptocócica</td>
+            <td class="colonias">Agar sangre: colonias pequeñas, beta-hemolíticas; catalasa −, sensible a bacitracina</td>
+            <td class="hallazgos">Cocos Gram positivos en cadenas</td>
+            <td class="agente">Streptococcus pyogenes</td>
+            <td class="tratamiento">Penicilina G benzatínica o amoxicilina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Neumonía lobar</td>
+            <td class="colonias">Agar sangre: colonias alfa-hemolíticas; catalasa −, sensibles a optoquina</td>
+            <td class="hallazgos">Diplococos Gram positivos lanceolados con halo capsular</td>
+            <td class="agente">Streptococcus pneumoniae</td>
+            <td class="tratamiento">Amoxicilina o ceftriaxona</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Endocarditis subaguda</td>
+            <td class="colonias">Hemocultivo: alfa-hemolítico, catalasa −, resistente a optoquina, bilis esculina −</td>
+            <td class="hallazgos">Cocos Gram positivos en cadenas</td>
+            <td class="agente">Streptococcus viridans</td>
+            <td class="tratamiento">Penicilina G + gentamicina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Sepsis neonatal de inicio precoz</td>
+            <td class="colonias">Agar sangre: beta-hemolíticas, catalasa −, resistentes a bacitracina, CAMP +</td>
+            <td class="hallazgos">Cocos Gram positivos en cadenas cortas y pares</td>
+            <td class="agente">Streptococcus agalactiae</td>
+            <td class="tratamiento">Ampicilina + gentamicina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">ITU asociada a catéter</td>
+            <td class="colonias">Agar sangre: gamma-hemolíticas, catalasa −, bilis esculina +, crece en NaCl 6.5%</td>
+            <td class="hallazgos">Cocos Gram positivos en pares y cadenas cortas</td>
+            <td class="agente">Enterococcus faecalis</td>
+            <td class="tratamiento">Ampicilina o vancomicina según sensibilidad</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Gastroenteritis por Salmonella</td>
+            <td class="colonias">MacConkey: lactosa negativas; TSI: K/A con H₂S y gas</td>
+            <td class="hallazgos">Bacilos Gram negativos móviles</td>
+            <td class="agente">Salmonella enterica</td>
+            <td class="tratamiento">Ciprofloxacino o ceftriaxona (casos graves)</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Disentería bacilar</td>
+            <td class="colonias">MacConkey: lactosa negativas; TSI: K/A sin gas ni H₂S; SIM: inmóvil</td>
+            <td class="hallazgos">Bacilos Gram negativos no móviles + leucocitos/eritrocitos</td>
+            <td class="agente">Shigella dysenteriae</td>
+            <td class="tratamiento">Ciprofloxacino o ceftriaxona</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Diarrea del viajero</td>
+            <td class="colonias">MacConkey: colonias lactosa positivas (rosadas)</td>
+            <td class="hallazgos">Bacilos Gram negativos rectos</td>
+            <td class="agente">Escherichia coli enterotoxigénica</td>
+            <td class="tratamiento">Hidratación + azitromicina o ciprofloxacino</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Yersiniosis (ileocolitis)</td>
+            <td class="colonias">Medios selectivos: ureasa +, lactosa −</td>
+            <td class="hallazgos">Bacilos o cocobacilos Gram negativos</td>
+            <td class="agente">Yersinia enterocolitica</td>
+            <td class="tratamiento">Ciprofloxacino o ceftriaxona</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Neumonía lobar en alcohólico</td>
+            <td class="colonias">MacConkey: colonias grandes, mucoides, lactosa positivas</td>
+            <td class="hallazgos">Bacilos Gram negativos gruesos, encapsulados e inmóviles</td>
+            <td class="agente">Klebsiella pneumoniae</td>
+            <td class="tratamiento">Cefalosporina de 3.ª generación ± aminoglucósido</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Infección de quemadura</td>
+            <td class="colonias">MacConkey: no fermentador de lactosa; TSI: K/A; oxidasa +</td>
+            <td class="hallazgos">Bacilos Gram negativos delgados</td>
+            <td class="agente">Pseudomonas aeruginosa</td>
+            <td class="tratamiento">Piperacilina-tazobactam o cefepima ± aminoglucósido</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Neumonía asociada a ventilación mecánica</td>
+            <td class="colonias">No fermentador de glucosa; oxidasa −, catalasa +</td>
+            <td class="hallazgos">Cocobacilos Gram negativos</td>
+            <td class="agente">Acinetobacter baumannii</td>
+            <td class="tratamiento">Carbapenem ± aminoglucósido según sensibilidad</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Listeriosis invasiva en embarazo</td>
+            <td class="colonias">Agar sangre: beta-hemólisis estrecha; catalasa +, CAMP +; movilidad "en volteretas" a 25 °C</td>
+            <td class="hallazgos">Cocobacilos/bacilos Gram positivos cortos, no esporulados</td>
+            <td class="agente">Listeria monocytogenes</td>
+            <td class="tratamiento">Ampicilina (± gentamicina en casos graves)</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Flora vaginal normal (Döderlein)</td>
+            <td class="colonias">Microaerófilo agar sangre: alfa-hemolíticas o no hemolíticas; catalasa −, inmóviles</td>
+            <td class="hallazgos">Bacilos Gram positivos largos, pleomórficos, sin esporas</td>
+            <td class="agente">Lactobacillus spp.</td>
+            <td class="tratamiento">Ninguno (no requiere tratamiento)</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Gangrena gaseosa (mionecrosis)</td>
+            <td class="colonias">Anaerobio agar sangre: doble zona de hemólisis</td>
+            <td class="hallazgos">Bacilos Gram positivos grandes, "en cajita", sin esporas visibles, sin PMN</td>
+            <td class="agente">Clostridium perfringens</td>
+            <td class="tratamiento">Desbridamiento quirúrgico urgente + penicilina G + clindamicina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Colitis pseudomembranosa</td>
+            <td class="colonias">Cultivo anaeróbico +; toxinas A y B en heces +</td>
+            <td class="hallazgos">Bacilos Gram positivos largos con esporas subterminales ovaladas</td>
+            <td class="agente">Clostridioides difficile</td>
+            <td class="tratamiento">Vancomicina oral o fidaxomicina; suspender clindamicina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Ántrax cutáneo</td>
+            <td class="colonias">Agar sangre: grandes, rugosas, blanco-grisáceas, no hemolíticas, "cabeza de medusa"; catalasa +, inmóvil</td>
+            <td class="hallazgos">Bacilos Gram positivos grandes, "en caña de bambú", esporas centrales</td>
+            <td class="agente">Bacillus anthracis</td>
+            <td class="tratamiento">Ciprofloxacino o doxiciclina</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Candidiasis vulvovaginal</td>
+            <td class="colonias">Agar Sabouraud: colonias cremosas, blancas y lisas</td>
+            <td class="hallazgos">Levaduras ovaladas gemantes y pseudohifas</td>
+            <td class="agente">Candida albicans</td>
+            <td class="tratamiento">Fluconazol oral dosis única o clotrimazol intravaginal</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Tuberculosis pulmonar (baciloscopia +)</td>
+            <td class="colonias">Ziehl-Neelsen: 10–99 BAAR en 100 campos</td>
+            <td class="hallazgos">BAAR rojo fucsia sobre fondo azul/verde</td>
+            <td class="agente">Mycobacterium tuberculosis</td>
+            <td class="tratamiento">Poliquimioterapia HRZE</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Tuberculosis pulmonar (baciloscopia ++)</td>
+            <td class="colonias">Ziehl-Neelsen a 100×: 1–10 bacilos por campo en 50 campos</td>
+            <td class="hallazgos">BAAR rojo fucsia</td>
+            <td class="agente">Mycobacterium tuberculosis</td>
+            <td class="tratamiento">Poliquimioterapia HRZE para evitar resistencia</td>
+          </tr>
+          <tr>
+            <td class="enfermedad">Tuberculosis cavitaria avanzada (baciloscopia +++)</td>
+            <td class="colonias">Ziehl-Neelsen: &gt;10 BAAR por campo en 20 campos</td>
+            <td class="hallazgos">BAAR rojo fucsia</td>
+            <td class="agente">Mycobacterium tuberculosis</td>
+            <td class="tratamiento">HRZE 2 meses + HR 4 meses</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="summary-notes">
+      <h3>🔎 Notas rápidas de interpretación</h3>
+      <ul>
+        <li><strong>Cocos Gram positivos:</strong> en racimos → <em>Staphylococcus</em>; en cadenas → <em>Streptococcus</em>; en pares/cadenas cortas → <em>Enterococcus</em> / <em>S. agalactiae</em>.</li>
+        <li><strong>Bacilos Gram negativos:</strong> lactosa negativa + H₂S + → <em>Salmonella</em>; lactosa negativa + inmóvil + H₂S − → <em>Shigella</em>; lactosa + → <em>E. coli</em> / <em>Klebsiella</em>; oxidasa + no fermentador → <em>Pseudomonas</em>; oxidasa − no fermentador → <em>Acinetobacter</em>.</li>
+        <li><strong>Bacilos Gram positivos:</strong> esporas subterminales que deforman → <em>C. difficile</em>; esporas centrales + "caña de bambú" → <em>B. anthracis</em>; grandes "en cajita" con doble hemólisis → <em>C. perfringens</em>; cortos, catalasa +, CAMP +, móviles "en volteretas" → <em>Listeria</em>.</li>
+        <li><strong>BAAR:</strong> la gradación (+, ++, +++) orienta la carga bacilar y el riesgo de transmisión.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   BANCO DE CASOS CLÍNICOS — 24 CASOS
+========================================================= */
+const CASES = [
+{
+  id:"Caso 1",
+  case:"Varón de 34 años, previamente sano, ingresa a urgencias por un absceso cutáneo fluctuante, eritematoso y doloroso en el muslo derecho, de 4 días de evolución, con fiebre de 38.7 °C. En el cultivo de secreción purulenta en agar sangre se observan colonias grandes, doradas, con beta-hemólisis; prueba de catalasa positiva y coagulasa positiva. Microscopía: cocos Gram positivos dispuestos en racimos irregulares.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Absceso cutáneo por Staphylococcus aureus","Celulitis por Streptococcus pyogenes","Foliculitis por Staphylococcus epidermidis","Erisipela por Streptococcus agalactiae"], correct:0,
+      explanation:"Absceso cutáneo fluctuante, eritematoso, doloroso con fiebre, junto con colonias grandes doradas beta-hemolíticas, catalasa y coagulasa positivas, es característico de infección por S. aureus." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Staphylococcus aureus","Staphylococcus epidermidis","Streptococcus pyogenes","Streptococcus pneumoniae"], correct:0,
+      explanation:"S. aureus: cocos Gram positivos en racimos, catalasa positiva, coagulasa positiva y colonias doradas beta-hemolíticas." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Dicloxacilina o cefalexina + drenaje quirúrgico","Penicilina G benzatínica intramuscular","Amoxicilina oral en dosis única","Ceftriaxona intravenosa por 7 días"], correct:0,
+      explanation:"Para abscesos por S. aureus sensible a meticilina: dicloxacilina o cefalexina, junto con drenaje quirúrgico." }
+  ]
+},
+{
+  id:"Caso 2",
+  case:"Paciente de 48 años con válvula protésica cardíaca, hospitalizado hace 10 días, que presenta fiebre persistente de 38 °C y malestar general sin foco aparente. Se obtienen hemocultivos seriados positivos. La bacteria aislada es catalasa positiva, coagulasa negativa y sensible a novobiocina. Microscopía: cocos Gram positivos agrupados en racimos y pares.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Endocarditis protésica por estafilococo coagulasa negativo","Bacteriemia por Staphylococcus aureus","Endocarditis por Streptococcus viridans","Infección de válvula por Enterococcus faecalis"], correct:0,
+      explanation:"Fiebre persistente en portador de válvula protésica con hemocultivos positivos para cocos Gram positivos coagulasa negativos sugiere endocarditis protésica por estafilococo coagulasa negativo." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Staphylococcus epidermidis","Staphylococcus saprophyticus","Staphylococcus aureus","Streptococcus bovis"], correct:0,
+      explanation:"S. epidermidis es coagulasa negativo y sensible a novobiocina, a diferencia de S. saprophyticus (resistente)." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Vancomicina + rifampicina + gentamicina","Penicilina G + gentamicina","Ceftriaxona en monoterapia","Amoxicilina-clavulánico oral"], correct:0,
+      explanation:"La endocarditis protésica por estafilococo coagulasa negativo se trata con vancomicina + rifampicina + gentamicina." }
+  ]
+},
+{
+  id:"Caso 3",
+  case:"Mujer de 22 años, sexualmente activa, consulta por disuria, polaquiuria y tenesmo vesical de 2 días de evolución, sin fiebre ni dolor lumbar. El urocultivo desarrolla colonias coagulasa negativas y resistentes a la novobiocina. Microscopía: en el sedimento urinario y frotis teñido con Gram se observan cocos Gram positivos en racimos pequeños y leucocitos.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente?",
+      options:["Cistitis aguda no complicada","Pielonefritis aguda","Uretritis por Chlamydia trachomatis","Prostatitis bacteriana aguda"], correct:0,
+      explanation:"Disuria, polaquiuria y tenesmo vesical sin fiebre ni dolor lumbar configuran cistitis aguda no complicada." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Staphylococcus saprophyticus","Staphylococcus epidermidis","Staphylococcus aureus","Streptococcus agalactiae"], correct:0,
+      explanation:"S. saprophyticus es coagulasa negativo y resistente a novobiocina, causante frecuente de cistitis en mujeres jóvenes sexualmente activas." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Trimetoprima-sulfametoxazol o nitrofurantoína","Vancomicina intravenosa","Ceftriaxona intramuscular","Amikacina intravenosa"], correct:0,
+      explanation:"La cistitis no complicada se trata empíricamente con TMP-SMX o nitrofurantoína." }
+  ]
+},
+{
+  id:"Caso 4",
+  case:"Niño de 8 años con odinofagia intensa, fiebre de 39 °C, exantema amigdalino y adenopatías cervicales anteriores dolorosas. En agar sangre muestra colonias pequeñas con beta-hemólisis, catalasa negativa y sensible a bacitracina. Microscopía: cocos Gram positivos dispuestos en cadenas.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Faringoamigdalitis estreptocócica","Difteria faríngea","Mononucleosis infecciosa","Faringitis por Staphylococcus aureus"], correct:0,
+      explanation:"Odinofagia, fiebre alta, exantema amigdalino y adenopatías cervicales dolorosas con cocos Gram positivos en cadenas beta-hemolíticos sensibles a bacitracina sugieren faringoamigdalitis por S. pyogenes." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Streptococcus pyogenes","Streptococcus pneumoniae","Streptococcus agalactiae","Enterococcus faecalis"], correct:0,
+      explanation:"S. pyogenes (grupo A) es beta-hemolítico, catalasa negativo, sensible a bacitracina y se dispone en cadenas." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Penicilina G benzatínica o amoxicilina","Vancomicina intravenosa","Ceftazidima intramuscular","Cloranfenicol oral"], correct:0,
+      explanation:"La faringoamigdalitis por S. pyogenes se trata con penicilina G benzatínica o amoxicilina para prevenir fiebre reumática." }
+  ]
+},
+{
+  id:"Caso 5",
+  case:"Varón de 67 años, fumador crónico, con fiebre alta, escalofríos, dolor torácico pleurítico y tos con esputo herrumbroso. El cultivo de esputo en agar sangre evidencia colonias alfa-hemolíticas, catalasa negativa y sensibles a optoquina. Microscopía: diplococos Gram positivos lanceolados rodeados de halo capsular.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Neumonía lobar por Streptococcus pneumoniae","Neumonía atípica por Mycoplasma pneumoniae","Neumonía por Klebsiella pneumoniae","Neumonía por Legionella pneumophila"], correct:0,
+      explanation:"Fiebre alta, esputo herrumbroso, diplococos Gram positivos lanceolados capsulados, alfa-hemolíticos y sensibles a optoquina son característicos de neumonía por S. pneumoniae." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Streptococcus pneumoniae","Streptococcus viridans","Staphylococcus aureus","Klebsiella pneumoniae"], correct:0,
+      explanation:"S. pneumoniae: diplococos Gram positivos lanceolados, alfa-hemólisis, catalasa negativa y sensibilidad a optoquina." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Amoxicilina o ceftriaxona","Vancomicina en monoterapia","Metronidazol oral","Azitromicina en dosis única"], correct:0,
+      explanation:"La neumonía neumocócica se trata con amoxicilina o ceftriaxona; vancomicina se reserva para cepas resistentes o meningitis." }
+  ]
+},
+{
+  id:"Caso 6",
+  case:"Varón de 52 años con antecedente de fiebre reumática y soplo cardíaco conocido, que acude por fiebre subaguda de 3 semanas, astenia, sudoración nocturna y petequias conjuntivales tras una extracción dental reciente. En hemocultivos crece un estreptococo alfa-hemolítico, catalasa negativo, resistente a optoquina y bilis esculina negativo. Microscopía: cocos Gram positivos en cadenas.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Endocarditis subaguda por estreptococo viridans","Endocarditis aguda por Staphylococcus aureus","Endocarditis por Enterococcus faecalis","Fiebre reumática aguda recurrente"], correct:0,
+      explanation:"Fiebre subaguda, soplo cardíaco, petequias y antecedente de extracción dental con estreptococo alfa-hemolítico no enterocócico (viridans) sugieren endocarditis subaguda." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Streptococcus viridans","Streptococcus pneumoniae","Streptococcus bovis","Enterococcus faecalis"], correct:0,
+      explanation:"S. viridans es alfa-hemolítico, resistente a optoquina y bilis esculina negativo, a diferencia de S. pneumoniae (sensible a optoquina) y S. bovis/Enterococcus (bilis esculina positivo)." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Penicilina G + gentamicina","Vancomicina + rifampicina","Ceftriaxona en monoterapia","Amoxicilina oral por 5 días"], correct:0,
+      explanation:"La endocarditis por estreptococo viridans se trata con penicilina G + gentamicina para lograr sinergia bactericida." }
+  ]
+},
+{
+  id:"Caso 7",
+  case:"Recién nacido de 36 horas de vida que presenta dificultad respiratoria, letargia, inestabilidad térmica y rechazo al alimento. Su madre no tenía tamizaje prenatal. El hemocultivo y el cultivo de LCR muestran colonias beta-hemolíticas en agar sangre, catalasa negativas, resistentes a bacitracina y con prueba de CAMP positiva. Microscopía: cocos Gram positivos en cadenas cortas y pares.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Sepsis neonatal de inicio precoz por Streptococcus agalactiae","Meningitis neonatal por Escherichia coli","Sepsis neonatal por Listeria monocytogenes","Neumonía neonatal por Staphylococcus aureus"], correct:0,
+      explanation:"Sepsis neonatal de inicio precoz (primeras 72 horas) con dificultad respiratoria, letargia y CAMP positiva sugiere S. agalactiae (grupo B)." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Streptococcus agalactiae","Streptococcus pyogenes","Streptococcus pneumoniae","Enterococcus faecalis"], correct:0,
+      explanation:"S. agalactiae (grupo B) es beta-hemolítico, catalasa negativo, resistente a bacitracina y CAMP positivo." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ampicilina + gentamicina","Vancomicina + ceftriaxona","Penicilina G benzatínica","Clindamicina oral"], correct:0,
+      explanation:"La sepsis neonatal por S. agalactiae se trata empíricamente con ampicilina + gentamicina, ajustando según antibiograma." }
+  ]
+},
+{
+  id:"Caso 8",
+  case:"Varón de 61 años hospitalizado, con sonda vesical permanente hace 8 días, que presenta fiebre, disuria y piuria. En el urocultivo en agar sangre crecen colonias gamma-hemolíticas (no hemolíticas), catalasa negativas, capaces de hidrolizar la bilis esculina y crecer en caldo con NaCl al 6.5%. Microscopía: cocos Gram positivos dispuestos en pares y cadenas cortas.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Infección urinaria asociada a catéter por Enterococcus","Cistitis por Staphylococcus saprophyticus","Pielonefritis por Escherichia coli","Uretritis por Neisseria gonorrhoeae"], correct:0,
+      explanation:"Infección urinaria asociada a sonda con cocos Gram positivos gamma-hemolíticos, bilis esculina positivo y crecimiento en NaCl 6.5% es característica de Enterococcus." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Enterococcus faecalis","Streptococcus bovis","Streptococcus viridans","Staphylococcus epidermidis"], correct:0,
+      explanation:"E. faecalis es gamma-hemolítico, catalasa negativo, hidroliza bilis esculina y crece en NaCl 6.5%, a diferencia de S. bovis (no crece en NaCl 6.5%)." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ampicilina o vancomicina según sensibilidad","Penicilina G benzatínica","Ceftriaxona en monoterapia","Dicloxacilina oral"], correct:0,
+      explanation:"E. faecalis suele ser sensible a ampicilina; en cepas resistentes o infecciones graves se usa vancomicina, retirando además la sonda." }
+  ]
+},
+{
+  id:"Caso 9",
+  case:"Mujer de 29 años que tras consumir alimentos mal cocidos o mayonesa casera presenta dolor abdominal cólico, fiebre y diarrea acuosa/semilíquida sin sangre abundante, de 3 días de evolución. En agar MacConkey desarrolla colonias lactosa negativas (incoloras); en TSI muestra K/A con producción de H₂S y gas. Microscopía: bacilos Gram negativos móviles.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente?",
+      options:["Gastroenteritis por Salmonella","Disentería bacilar por Shigella","Cólera por Vibrio cholerae","Gastroenteritis por Yersinia enterocolitica"], correct:0,
+      explanation:"Diarrea acuosa/semilíquida con fiebre, dolor cólico, colonias lactosa negativas, H₂S positivo y bacilos Gram negativos móviles sugieren gastroenteritis por Salmonella." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Salmonella enterica","Shigella dysenteriae","Escherichia coli enteropatógena","Vibrio cholerae"], correct:0,
+      explanation:"S. enterica es bacilo Gram negativo móvil, lactosa negativo, H₂S positivo y productor de gas, a diferencia de Shigella (inmóvil, H₂S negativo)." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ciprofloxacino o ceftriaxona en casos graves","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La gastroenteritis por Salmonella grave o con factores de riesgo se trata con ciprofloxacino o ceftriaxona; casos leves solo con hidratación." }
+  ]
+},
+{
+  id:"Caso 10",
+  case:"Niño de 5 años con fiebre, dolor abdominal intenso (cólicos), tenesmo y deposiciones frecuentes de escaso volumen con moco y sangre (disentería). En agar MacConkey crecen colonias lactosa negativas; en TSI muestra K/A, sin producción de gas ni H₂S, y es inmóvil en SIM. Microscopía: bacilos Gram negativos no móviles y abundantes leucocitos/eritrocitos en el frotis fecal.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Disentería bacilar por Shigella","Gastroenteritis por Salmonella","Cólera por Vibrio cholerae","Infección por E. coli enterohemorrágica"], correct:0,
+      explanation:"Disentería con tenesmo, moco y sangre, bacilos Gram negativos inmóviles, lactosa negativo, H₂S negativo y sin gas es típica de Shigella." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Shigella dysenteriae","Salmonella typhi","Escherichia coli enteropatógena","Yersinia enterocolitica"], correct:0,
+      explanation:"S. dysenteriae es bacilo Gram negativo inmóvil, lactosa negativo, H₂S negativo y no produce gas, causante de disentería bacilar." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ciprofloxacino o ceftriaxona","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La disentería por Shigella se trata con ciprofloxacino o ceftriaxona; la hidratación es fundamental." }
+  ]
+},
+{
+  id:"Caso 11",
+  case:"Viajero de 26 años que lleva 5 días en una zona con saneamiento deficiente y desarrolla diarrea acuosa profusa, náuseas y retortijones abdominales sin fiebre alta ni sangre en heces. En agar MacConkey crecen colonias lactosa positivas (rosadas). Microscopía: bacilos Gram negativos rectos.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Diarrea del viajero por E. coli enterotoxigénica","Disentería por Shigella","Fiebre tifoidea","Cólera por Vibrio cholerae"], correct:0,
+      explanation:"Diarrea acuosa sin sangre en viajero, con bacilos Gram negativos lactosa positivos, es característica de E. coli enterotoxigénica (ETEC)." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Escherichia coli enterotoxigénica","Shigella flexneri","Salmonella typhi","Vibrio cholerae"], correct:0,
+      explanation:"ETEC es lactosa positiva, bacilo Gram negativo recto, principal causa de diarrea del viajero." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Hidratación + azitromicina o ciprofloxacino","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La diarrea del viajero se maneja con hidratación oral y azitromicina o ciprofloxacino en casos moderados/graves." }
+  ]
+},
+{
+  id:"Caso 12",
+  case:"Paciente de 31 años con dolor en fosa iliaca derecha, fiebre y diarrea que simula una apendicitis aguda, tras consumir carne de cerdo poco cocida, donde el paciente queda expuesto a pulgas y comienza con la aparición de bubones. En medios selectivos/diferenciales muestra un bacilo Gram negativo ureasa positivo, lactosa negativo. Microscopía: bacilos o cocobacilos Gram negativos.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Yersiniosis (ileocolitis) por Yersinia enterocolitica","Apendicitis aguda bacteriana","Salmonelosis","Tifoidea por Salmonella typhi"], correct:0,
+      explanation:"Dolor en fosa iliaca derecha que simula apendicitis, fiebre, diarrea tras carne de cerdo y bacilo Gram negativo ureasa positivo lactosa negativo sugieren Y. enterocolitica." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Yersinia enterocolitica","Yersinia pestis","Salmonella typhi","Shigella flexneri"], correct:0,
+      explanation:"Y. enterocolitica es bacilo Gram negativo ureasa positivo, lactosa negativo, causante de ileocolitis que simula apendicitis; Y. pestis causa peste bubónica." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ciprofloxacino o ceftriaxona","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La yersiniosis grave o con complicaciones se trata con ciprofloxacino o ceftriaxona; casos leves pueden ser autolimitados." }
+  ]
+},
+{
+  id:"Caso 13",
+  case:"Varón de 63 años con alcoholismo crónico que ingresa por fiebre elevada, tos con esputo mucoide espeso y condensación lobar en radiografía de tórax. En agar MacConkey forma colonias grandes, mucoides y lactosa positivas. Microscopía: bacilos Gram negativos gruesos, encapsulados e inmóviles.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Neumonía lobar por Klebsiella pneumoniae","Neumonía por Streptococcus pneumoniae","Neumonía por Legionella pneumophila","Neumonía por Mycoplasma pneumoniae"], correct:0,
+      explanation:"Neumonía lobar en alcohólico con esputo mucoide espeso y bacilos Gram negativos gruesos capsulados lactosa positivos es típica de K. pneumoniae." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Klebsiella pneumoniae","Escherichia coli","Pseudomonas aeruginosa","Haemophilus influenzae"], correct:0,
+      explanation:"K. pneumoniae es bacilo Gram negativo grueso, encapsulado, inmóvil, lactosa positivo y forma colonias mucoides." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Cefalosporina de 3.ª generación ± aminoglucósido","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La neumonía por Klebsiella se trata con cefalosporinas de 3.ª generación, asociadas a aminoglucósido en casos graves." }
+  ]
+},
+{
+  id:"Caso 14",
+  case:"Paciente de 42 años con quemaduras extensas en unidad de cuidados intensivos que desarrolla fiebre, supuración verdosa/azulada en la herida con olor dulzón característico. En agar MacConkey crece como bacilo Gram negativo no fermentador de lactosa, TSI se observa K/A, oxidasa positivo. Microscopía: bacilos Gram negativos delgados.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Infección de quemadura por Pseudomonas aeruginosa","Infección por Escherichia coli","Infección por Klebsiella pneumoniae","Infección por Acinetobacter baumannii"], correct:0,
+      explanation:"Supuración verdosa/azulada con olor dulzón, bacilo Gram negativo no fermentador, oxidasa positivo, es característico de P. aeruginosa." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Pseudomonas aeruginosa","Acinetobacter baumannii","Stenotrophomonas maltophilia","Burkholderia cepacia"], correct:0,
+      explanation:"P. aeruginosa es bacilo Gram negativo oxidasa positivo, no fermentador, productor de piocianina y olor dulzón." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Piperacilina-tazobactam o cefepima ± aminoglucósido","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"P. aeruginosa se trata con piperacilina-tazobactam o cefepima, asociando aminoglucósido en infecciones graves." }
+  ]
+},
+{
+  id:"Caso 15",
+  case:"Paciente de 58 años en ventilación mecánica prolongada en UCI que presenta fiebre, secreción traqueobronquial purulenta y empeoramiento respiratorio. Se aísla un cocobacilo Gram negativo no fermentador de glucosa, oxidasa negativo y catalasa positivo. Microscopía: cocobacilos Gram negativos.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Neumonía asociada a ventilación mecánica por Acinetobacter","Neumonía por Pseudomonas aeruginosa","Neumonía por Klebsiella pneumoniae","Neumonía por Stenotrophomonas maltophilia"], correct:0,
+      explanation:"Neumonía asociada a ventilación mecánica con cocobacilo Gram negativo no fermentador, oxidasa negativo y catalasa positivo sugiere A. baumannii." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Acinetobacter baumannii","Pseudomonas aeruginosa","Stenotrophomonas maltophilia","Burkholderia cepacia"], correct:0,
+      explanation:"A. baumannii es cocobacilo Gram negativo, oxidasa negativo, catalasa positivo y no fermentador, frecuente en UCI." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Carbapenem ± aminoglucósido según sensibilidad","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"A. baumannii suele ser multirresistente; se usan carbapenems, asociados a aminoglucósido o colistina según antibiograma." }
+  ]
+},
+{
+  id:"Caso 16",
+  case:"Mujer embarazada de 28 semanas que ingresa por fiebre de 38.8 °C, mialgias, lumbalgia y malestar general tras haber consumido quesos blandos no pasteurizados hace una semana. Posteriormente presenta amenaza de parto; se toman hemocultivos. En agar sangre crecen colonias pequeñas rodeadas de una estrecha zona de beta-hemólisis, con prueba de catalasa positiva y prueba de CAMP positiva; además presenta movilidad característica 'en volteretas' a temperatura ambiente 25 °C. Microscopía: cocobacilos o bacilos Gram positivos cortos, regulares, no esporulados, dispuestos aislados, en pares o en cadenas cortas.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente?",
+      options:["Listeriosis invasiva en embarazo","Infección por Streptococcus agalactiae","Toxoplasmosis gestacional","Brucelosis gestacional"], correct:0,
+      explanation:"Fiebre, mialgias, consumo de quesos no pasteurizados y amenaza de parto con bacilo Gram positivo catalasa positivo, CAMP positivo y movilidad 'en volteretas' sugieren listeriosis." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Listeria monocytogenes","Streptococcus agalactiae","Brucella abortus","Toxoplasma gondii"], correct:0,
+      explanation:"L. monocytogenes es bacilo Gram positivo corto, catalasa positivo, CAMP positivo y móvil 'en volteretas' a 25 °C." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ampicilina (asociada a gentamicina en casos graves)","Penicilina G benzatínica","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"La listeriosis se trata con ampicilina; en casos graves o inmunocomprometidos se asocia gentamicina." }
+  ]
+},
+{
+  id:"Caso 17",
+  case:"Mujer de 25 años que acude a control ginecológico preventivo asintomática, con secreción vaginal fisiológica blanca, inodora y pH vaginal medido en 4.2. En el cultivo microaerófilo agar sangre desarrollan colonias pequeñas alfa-hemolíticas o no hemolíticas, con prueba de catalasa negativa e inmóviles. Microscopía: se observan bacilos Gram positivos largos, rectos, delgados y pleomórficos (bacilos de Döderlein), sin esporas, acompañados de células epiteliales escamosas sanas y escasos leucocitos.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso o estado microbiológico presenta la paciente?",
+      options:["Flora vaginal normal (lactobacilos de Döderlein)","Vaginosis bacteriana por Gardnerella vaginalis","Candidiasis vaginal por Candida albicans","Tricomoniasis vaginal por Trichomonas vaginalis"], correct:0,
+      explanation:"Secreción fisiológica blanca inodora, pH 4.2, bacilos Gram positivos de Döderlein sin esporas y escasos leucocitos corresponden a flora vaginal normal." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente identificado según las características descritas?",
+      options:["Lactobacillus spp.","Gardnerella vaginalis","Candida albicans","Trichomonas vaginalis"], correct:0,
+      explanation:"Lactobacillus spp. (bacilos de Döderlein) son bacilos Gram positivos largos, catalasa negativos, inmóviles, que mantienen el pH ácido vaginal." },
+    { label:"Tratamiento", question:"¿Cuál es la conducta clínica o tratamiento de elección?",
+      options:["Ninguna: no requiere tratamiento (flora normal)","Metronidazol oral por 7 días","Fluconazol oral dosis única","Clindamicina intravaginal por 7 días"], correct:0,
+      explanation:"Al tratarse de flora vaginal normal (lactobacilos), no se requiere tratamiento; solo controles periódicos." }
+  ]
+},
+{
+  id:"Caso 18",
+  case:"Varón de 49 años que sufrió una fractura expuesta contaminada con tierra en un accidente laboral hace 36 horas. Acude por dolor desproporcionado e intenso en la extremidad, edema tenso, piel de coloración bronceada/violácea con bulas hemorrágicas, exudado serosanguinoliento fétido y crepitación palpable en los tejidos blandos. En cultivo anaerobio en agar sangre muestra doble zona de hemólisis. Microscopía: en el frotis directo del exudado teñido con Gram se observan bacilos Gram positivos grandes, gruesos, de extremos rectos ('en forma de cajita'), sin esporas visibles y con marcada ausencia de leucocitos polimorfonucleares.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Gangrena gaseosa (mionecrosis) por Clostridium perfringens","Celulitis necrotizante por Streptococcus pyogenes","Infección por Bacteroides fragilis","Tétanos por Clostridium tetani"], correct:0,
+      explanation:"Dolor desproporcionado, edema tenso, bulas hemorrágicas, crepitación y bacilos Gram positivos grandes 'en cajita' con doble hemólisis son típicos de gangrena gaseosa por C. perfringens." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Clostridium perfringens","Clostridium tetani","Bacteroides fragilis","Streptococcus pyogenes"], correct:0,
+      explanation:"C. perfringens es bacilo Gram positivo grande, anaerobio, con doble zona de hemólisis, causante de gangrena gaseosa." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Desbridamiento quirúrgico urgente + penicilina G + clindamicina","Penicilina G benzatínica intramuscular","Metronidazol oral por 10 días","Vancomicina intravenosa en monoterapia"], correct:0,
+      explanation:"La gangrena gaseosa requiere desbridamiento quirúrgico urgente asociado a penicilina G y clindamicina (inhibe toxinas)." }
+  ]
+},
+{
+  id:"Caso 19",
+  case:"Paciente mujer de 71 años, hospitalizada hace 9 días y tratada con clindamicina por una infección previa, que inicia con diarrea acuosa profusa, fétida, fiebre de 38.4 °C, dolor abdominal cólico y leucocitosis 21.000/mm³. Se solicita detección rápida de toxinas A y B en heces, resultando positivas y cultivo anaeróbico positivo. Microscopía: se observan bacilos Gram positivos largos, rectos, con esporas subterminales ovaladas que deforman ligeramente el cuerpo bacilar.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente?",
+      options:["Colitis pseudomembranosa por Clostridioides difficile","Gastroenteritis por Salmonella","Disentería por Shigella","Colitis ulcerosa aguda"], correct:0,
+      explanation:"Diarrea nosocomial post-clindamicina, toxinas A y B positivas, leucocitosis y bacilos Gram positivos con esporas subterminales indican colitis por C. difficile." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Clostridioides difficile","Clostridium perfringens","Bacteroides fragilis","Clostridium tetani"], correct:0,
+      explanation:"C. difficile es bacilo Gram positivo esporulado con esporas subterminales, productor de toxinas A y B, causante de colitis pseudomembranosa." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Vancomicina oral o fidaxomicina; suspender clindamicina","Penicilina G benzatínica intramuscular","Metronidazol oral en dosis única","Ceftriaxona intravenosa por 7 días"], correct:0,
+      explanation:"La colitis por C. difficile se trata con vancomicina oral o fidaxomicina, suspendiendo el antibiótico desencadenante; metronidazol se reserva para casos sin acceso a otras opciones." }
+  ]
+},
+{
+  id:"Caso 20",
+  case:"Varón de 44 años, trabajador rural dedicado al manejo de ganado y cueros, acude por presentar en el antebrazo una lesión cutánea que inició como una pápula pruriginosa, evolucionó a vesícula y actualmente muestra una úlcera indolora con una escara necrótica negruzca central, rodeada de marcado edema periférico sin pus. En agar sangre crecen colonias grandes, rugosas, blanco-grisáceas, no hemolíticas, con aspecto de 'cabeza de medusa', catalasa positivas e inmóviles. Microscopía: se observan bacilos Gram positivos grandes, de extremos rectos ('en caña de bambú'), dispuestos en cadenas largas y con esporas centrales o subterminales que no deforman el soma bacteriano.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente?",
+      options:["Ántrax cutáneo por Bacillus anthracis","Celulitis por Staphylococcus aureus","Ectima gangrenoso por Pseudomonas aeruginosa","Tuberculosis cutánea"], correct:0,
+      explanation:"Úlcera indolora con escara negra central, edema, antecedente de manejo de ganado/cueros y bacilos Gram positivos 'en caña de bambú' con esporas centrales son típicos de ántrax cutáneo." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Bacillus anthracis","Bacillus cereus","Clostridium perfringens","Clostridioides difficile"], correct:0,
+      explanation:"B. anthracis es bacilo Gram positivo grande 'en caña de bambú', catalasa positivo, inmóvil, con esporas centrales que no deforman el soma y colonias 'cabeza de medusa'." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Ciprofloxacino o doxiciclina (ántrax cutáneo)","Penicilina G benzatínica intramuscular","Metronidazol oral","Vancomicina intravenosa"], correct:0,
+      explanation:"El ántrax cutáneo se trata con ciprofloxacino o doxiciclina; la penicilina se reserva para casos sistémicos." }
+  ]
+},
+{
+  id:"Caso 21",
+  case:"Mujer de 26 años acude a consulta ginecológica refiriendo prurito vulvovaginal intenso, ardor, dispareunia y flujo vaginal espeso, blanquecino, grumoso y sin olor fétido (leche cortada), de 5 días de evolución, tras haber completado un ciclo de antibióticos de amplio espectro. Al examen físico se observa eritema vulvar y edema con placas blanquecinas adheridas a la mucosa vaginal. En el examen directo en fresco con solución salina o KOH al 10% y en la tinción de Gram se observan levaduras ovaladas gemantes y pseudohifas. En cultivo en agar Sabouraud dextrosa crecen colonias cremosas, blancas y lisas compatibles con Candida albicans.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente?",
+      options:["Candidiasis vulvovaginal","Vaginosis bacteriana","Tricomoniasis vaginal","Vaginitis atrófica"], correct:0,
+      explanation:"Prurito intenso, flujo grumoso 'en leche cortada', placas blanquecinas y levaduras gemantes con pseudohifas tras antibióticos son típicos de candidiasis vulvovaginal." },
+    { label:"Agente etiológico", question:"¿Cuál es el agente etiológico según las características descritas?",
+      options:["Candida albicans","Gardnerella vaginalis","Trichomonas vaginalis","Lactobacillus spp."], correct:0,
+      explanation:"C. albicans forma levaduras ovaladas gemantes y pseudohifas, crece en Sabouraud como colonias cremosas blancas." },
+    { label:"Tratamiento", question:"¿Cuál es el tratamiento de elección?",
+      options:["Fluconazol oral dosis única o clotrimazol intravaginal","Metronidazol oral por 7 días","Penicilina G benzatínica","Doxiciclina oral por 14 días"], correct:0,
+      explanation:"La candidiasis vulvovaginal no complicada se trata con fluconazol oral en dosis única o clotrimazol intravaginal." }
+  ]
+},
+{
+  id:"Caso 22",
+  case:"Varón de 38 años que consulta por tos productiva con expectoración mucopurulenta de 3 semanas de evolución, fiebre vespertina leve, sudoración nocturna y pérdida de peso moderada. Se solicitan dos muestras de esputo para baciloscopia seriada con tinción de Ziehl-Neelsen. En la lectura microscópica se observan bacilos ácido-alcohol resistentes (BAAR) de color rojo fucsia sobre fondo azul/verde, con un promedio menor a 1 bacilo por campo en 100 campos observados (10 a 99 BAAR en 100 campos).",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente y cómo se interpreta la baciloscopia?",
+      options:["Tuberculosis pulmonar; baciloscopia positiva (+) con baja carga bacilar","Tuberculosis extrapulmonar; baciloscopia negativa","Neumonía bacteriana; baciloscopia no aplicable","Micobacteriosis no tuberculosa; baciloscopia indeterminada"], correct:0,
+      explanation:"Clínica de TB con BAAR 10-99 en 100 campos corresponde a baciloscopia positiva (+), baja carga bacilar, aún con riesgo de transmisión." },
+    { label:"Riesgo de transmisión", question:"¿El resultado presenta mayor riesgo de transmisión comunitaria/intrahospitalaria y qué factores favorecen la infección?",
+      options:["Sí; bajo pero real, favorecido por hacinamiento, desnutrición y VIH","No; la baja carga no implica riesgo de transmisión","Solo si hay hemoptisis; el resto no influye","Únicamente en personal sanitario sin mascarilla"], correct:0,
+      explanation:"Toda baciloscopia positiva implica riesgo de transmisión, aunque sea baja carga; hacinamiento, desnutrición e inmunosupresión favorecen la infección." },
+    { label:"Tratamiento", question:"¿Cuál es el fundamento del tratamiento de elección?",
+      options:["Poliquimioterapia con isoniacida, rifampicina, pirazinamida y etambutol","Monoterapia con isoniacida por 6 meses","Solo rifampicina por 4 meses","Penicilina G benzatínica semanal"], correct:0,
+      explanation:"El tratamiento de la TB sensible se basa en poliquimioterapia (HRZE) para evitar resistencia y erradicar poblaciones bacilares." }
+  ]
+},
+{
+  id:"Caso 23",
+  case:"Mujer de 45 años con tos persistente de más de un mes, expectoración mucopurulenta ocasionalmente estríada con sangre, astenia marcada, hiporexia, fiebre vespertina y sudoración nocturna profusa. En el examen microscópico de la baciloscopia de esputo (Ziehl-Neelsen a 100×) se identifican abundantes BAAR con un promedio de 1 a 10 bacilos por campo en 50 campos observados.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta la paciente y cómo se interpreta la baciloscopia?",
+      options:["Tuberculosis pulmonar; baciloscopia positiva (++), alta carga bacilar","Tuberculosis pulmonar; baciloscopia positiva (+), baja carga","Neumonía bacteriana; baciloscopia no concluyente","Micobacteriosis atípica; baciloscopia negativa"], correct:0,
+      explanation:"BAAR 1-10 por campo en 50 campos corresponde a baciloscopia positiva (++), alta carga bacilar, con alto riesgo de transmisión." },
+    { label:"Riesgo de transmisión", question:"¿El resultado presenta mayor riesgo de transmisión comunitaria/intrahospitalaria y qué factores favorecen la infección?",
+      options:["Sí; alto riesgo, favorecido por hacinamiento, desnutrición y VIH","No; solo importa si hay hemoptisis","Solo en personal sanitario sin mascarilla","Únicamente en pacientes con diabetes"], correct:0,
+      explanation:"Baciloscopia ++ implica alta carga bacilar y alto riesgo de transmisión; hacinamiento, desnutrición e inmunosupresión son factores predisponentes." },
+    { label:"Tratamiento", question:"¿Cuál es la base del tratamiento de elección?",
+      options:["Poliquimioterapia HRZE para evitar resistencia","Monoterapia con isoniacida por 6 meses","Solo rifampicina por 4 meses","Penicilina G benzatínica semanal"], correct:0,
+      explanation:"La base del tratamiento es la poliquimioterapia (HRZE) para evitar la selección de cepas resistentes y erradicar los bacilos." }
+  ]
+},
+{
+  id:"Caso 24",
+  case:"Varón de 53 años con antecedente de desnutrición y diagnóstico tardío, que acude por tos intensa con expectoración purulenta abundante, hemoptisis leve, fiebre alta vespertina, sudoración nocturna intensa y pérdida de peso importante. La radiografía de tórax muestra infiltrados extensos con lesión cavitaria apical. La baciloscopia de esputo evidencia una densidad bacilar muy elevada, con más de 10 BAAR por campo en promedio en 20 campos observados.",
+  questions:[
+    { label:"Diagnóstico", question:"¿Qué proceso infeccioso presenta el paciente y cómo se interpreta la baciloscopia?",
+      options:["Tuberculosis pulmonar cavitaria; baciloscopia positiva (+++), muy alta carga","Tuberculosis pulmonar; baciloscopia positiva (++), carga moderada","Neumonía cavitada por Klebsiella; baciloscopia negativa","Micobacteriosis atípica; baciloscopia indeterminada"], correct:0,
+      explanation:"Más de 10 BAAR por campo en 20 campos corresponde a baciloscopia positiva (+++), muy alta carga bacilar, típica de TB cavitaria avanzada." },
+    { label:"Riesgo de transmisión", question:"¿El resultado presenta mayor riesgo de transmisión comunitaria/intrahospitalaria y qué factores favorecen la infección?",
+      options:["Sí; riesgo muy alto, favorecido por desnutrición, hacinamiento y VIH","No; la baciloscopia alta no implica riesgo","Solo si hay hemoptisis; el resto no influye","Únicamente en personal sanitario sin mascarilla"], correct:0,
+      explanation:"Baciloscopia +++ implica altísima carga bacilar y riesgo elevado de transmisión; desnutrición, hacinamiento e inmunosupresión son factores clave." },
+    { label:"Tratamiento", question:"¿Cuál es el esquema terapéutico general de elección?",
+      options:["Poliquimioterapia HRZE 2 meses + HR 4 meses","Monoterapia con isoniacida por 9 meses","Solo rifampicina por 4 meses","Penicilina G benzatínica semanal"], correct:0,
+      explanation:"El esquema estándar es HRZE por 2 meses seguido de HR por 4 meses (6 meses en total), ajustado según sensibilidad." }
+  ]
+}
+];
+
+/* =========================================================
+   LÓGICA DEL EXAMEN
+========================================================= */
+let state = [];
+let answered = {};
+let score = 0;
+let totalQuestions = 0;
+
+function shuffle(arr){
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildState(){
+  state = CASES.map(c => ({
+    id: c.id,
+    case: c.case,
+    questions: c.questions.map(q => {
+      const correctText = q.options[q.correct];
+      const opts = shuffle(q.options);
+      return {
+        label: q.label,
+        question: q.question,
+        options: opts,
+        correct: opts.indexOf(correctText),
+        explanation: q.explanation
+      };
+    })
+  }));
+  totalQuestions = state.reduce((n, c) => n + c.questions.length, 0);
+}
+
+function init(){
+  buildState();
+  answered = {};
+  score = 0;
+  renderQuiz();
+  updateStats();
+  document.getElementById('results').hidden = true;
+  document.getElementById('actionsBar').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQuiz(){
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  let globalIdx = 0;
+
+  state.forEach((c, caseIdx) => {
+    const header = document.createElement('div');
+    header.className = 'section-header';
+    header.innerHTML = `
+      <div class="section-letter">${caseIdx + 1}</div>
+      <h2>${c.id}</h2>`;
+    quiz.appendChild(header);
+
+    const caseBox = document.createElement('div');
+    caseBox.className = 'case-box';
+    caseBox.innerHTML = `<strong>📋 Enunciado:</strong> ${c.case}`;
+    quiz.appendChild(caseBox);
+
+    c.questions.forEach(q => {
+      const idx = globalIdx++;
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = 'q' + idx;
+
+      card.innerHTML = `
+        <div class="question-header">
+          <span class="q-num">#${idx + 1}</span>
+          <div class="question-text">
+            <span class="subquestion-tag">${q.label}</span><br>
+            ${q.question}
+          </div>
+        </div>
+        <div class="options">
+          ${q.options.map((opt, i) => `
+            <button type="button" class="option" data-q="${idx}" data-i="${i}">
+              <span class="opt-letter">${letters[i]}</span>
+              <span class="opt-text">${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="explanation" hidden></div>
+      `;
+      quiz.appendChild(card);
+    });
+  });
+
+  quiz.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', handleAnswer));
+}
+
+function findQuestion(qIdx){
+  let counter = 0;
+  for (const c of state){
+    for (const q of c.questions){
+      if (counter === qIdx) return q;
+      counter++;
+    }
+  }
+  return null;
+}
+
+function handleAnswer(e){
+  const btn = e.currentTarget;
+  const qIdx = parseInt(btn.dataset.q, 10);
+  const optIdx = parseInt(btn.dataset.i, 10);
+
+  if (answered[qIdx]) return;
+  answered[qIdx] = true;
+
+  const q = findQuestion(qIdx);
+  const card = document.getElementById('q' + qIdx);
+  const allOpts = card.querySelectorAll('.option');
+  const expEl = card.querySelector('.explanation');
+  const wasCorrect = optIdx === q.correct;
+
+  allOpts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === q.correct) o.classList.add('correct');
+    if (i === optIdx && !wasCorrect) o.classList.add('incorrect');
+  });
+
+  if (wasCorrect) score++;
+
+  const letters = ['A','B','C','D'];
+  expEl.innerHTML = `<strong>${wasCorrect ? '✓ Correcto.' : '✗ Respuesta correcta: ' + letters[q.correct] + '.'}</strong> ${q.explanation}`;
+  expEl.hidden = false;
+
+  updateStats();
+
+  if (Object.keys(answered).length === totalQuestions){
+    setTimeout(showResults, 900);
+  }
+}
+
+function updateStats(){
+  const answeredCount = Object.keys(answered).length;
+  document.getElementById('answeredCount').textContent = answeredCount;
+  document.getElementById('scoreCount').textContent = score;
+  const pct = (answeredCount / totalQuestions) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function showResults(){
+  const results = document.getElementById('results');
+  const pct = Math.round((score / totalQuestions) * 100);
+
+  document.getElementById('finalScore').textContent = score + '/' + totalQuestions;
+  document.getElementById('finalPct').textContent = pct + '%';
+  document.getElementById('scoreCircle').style.setProperty('--pct', pct);
+
+  let msg;
+  if (pct >= 90)      msg = '¡Excelente! Dominio sobresaliente de la microbiología clínica.';
+  else if (pct >= 75) msg = '¡Muy bien! Comprensión sólida de los casos y agentes etiológicos.';
+  else if (pct >= 60) msg = 'Aprobado. Repasa los casos con más errores para consolidar el conocimiento.';
+  else                msg = 'Necesitas reforzar varios conceptos. Repasa los casos y vuelve a intentarlo.';
+
+  document.getElementById('resultsMessage').textContent = msg;
+  results.hidden = false;
+  document.getElementById('actionsBar').style.display = 'none';
+  results.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetExam(){ init(); }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
